@@ -46,8 +46,9 @@ def test_openai_provider_builds_openai_compatible_client() -> None:
     assert isinstance(client, OpenAICompatibleLLMClient)
 
 
-def test_default_provider_builds_openai_compatible_client() -> None:
+def test_explicit_openai_provider_builds_openai_compatible_client() -> None:
     settings = Settings(
+        llm_provider="openai",
         cheap_model="gpt-5.4-mini",
         model_prices_json={"gpt-5.4-mini": _PRICE},
     )

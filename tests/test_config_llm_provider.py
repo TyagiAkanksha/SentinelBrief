@@ -1,8 +1,9 @@
 """Pins the Anthropic-provider settings on core.config.Settings (anthropic-haiku task 1).
 
-`LLM_PROVIDER` / `LLM_EFFORT` / `LLM_MAX_TOKENS` select and tune the LLM backend. Defaults keep
-today's behavior (OpenAI-compatible), and `.env.example` must document all three (the roster test
-enforces it once the fields exist; the explicit test here names the three variables).
+`LLM_PROVIDER` / `LLM_EFFORT` / `LLM_MAX_TOKENS` select and tune the LLM backend. The provider
+defaults to Anthropic (since v1.8; OpenAI-compatible is opt-in), and `.env.example` must document
+all three (the roster test enforces it once the fields exist; the explicit test here names the
+three variables).
 """
 
 from __future__ import annotations
@@ -37,8 +38,8 @@ def _isolated_env(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
 
 
-def test_llm_provider_defaults_to_openai() -> None:
-    assert Settings().llm_provider == "openai"
+def test_llm_provider_defaults_to_anthropic() -> None:
+    assert Settings().llm_provider == "anthropic"
 
 
 def test_llm_provider_accepts_anthropic_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

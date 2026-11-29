@@ -58,6 +58,7 @@ def test_missing_database_url_raises_config_error(monkeypatch: pytest.MonkeyPatc
     monkeypatch.delenv("MODEL_PRICES_JSON", raising=False)
     monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:6399/0")
     monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("CHEAP_MODEL", "fake-model")
     monkeypatch.setenv(
         "MODEL_PRICES_JSON", '{"fake-model":{"input_per_mtok":"0","output_per_mtok":"0"}}'
@@ -80,6 +81,7 @@ def test_missing_redis_url_raises_config_error(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.delenv("MODEL_PRICES_JSON", raising=False)
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:1/x")
     monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("CHEAP_MODEL", "fake-model")
     monkeypatch.setenv(
         "MODEL_PRICES_JSON", '{"fake-model":{"input_per_mtok":"0","output_per_mtok":"0"}}'
@@ -240,6 +242,7 @@ async def test_startup_builds_the_seams_and_shutdown_closes_them(
         # Neither host resolves/accepts a real connection: `startup` must not need one (no
         # DB/Redis connection is made — SQLAlchemy/ArqRedis both connect lazily).
         settings = Settings(
+            llm_provider="openai",
             llm_api_key=SecretStr("sk-test"),
             cheap_model="fake-model",
             model_prices_json={
@@ -293,6 +296,7 @@ async def test_startup_installs_a_redis_backed_reputation_cache(
     try:
         module = importlib.import_module("worker.main")
         settings = Settings(
+            llm_provider="openai",
             llm_api_key=SecretStr("sk-test"),
             cheap_model="fake-model",
             model_prices_json={
