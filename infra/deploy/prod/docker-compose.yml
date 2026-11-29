@@ -63,7 +63,7 @@ services:
     # REAL account id (AdvisorDesk's, verified 2026-09-11 via `aws sts get-caller-identity`; not a
     # secret); the SHA stays a placeholder until the first push (task-05 replaces both tags in the
     # same sitting).
-    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/web:ad00215
+    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/web:86ba9dd
     environment:
       HOSTNAME: 0.0.0.0
       PORT: "3000"
@@ -77,7 +77,7 @@ services:
     logging: *default-logging
 
   api:
-    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/api:ad00215
+    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/api:86ba9dd
     env_file:
       - /opt/sentinelbrief/.env
     environment:
@@ -99,7 +99,7 @@ services:
     logging: *default-logging
 
   worker:
-    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/api:ad00215  # same image + tag as api
+    image: 181040156847.dkr.ecr.us-east-1.amazonaws.com/sentinelbrief/api:86ba9dd  # same image + tag as api
     command: ["arq", "worker.main.WorkerSettings"]
     env_file:
       - /opt/sentinelbrief/.env
