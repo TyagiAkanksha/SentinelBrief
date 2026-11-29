@@ -25,7 +25,7 @@ describe("AboutSidebar", () => {
   it("lists the tech stack as chips", () => {
     render(<AboutSidebar />);
 
-    for (const tech of ["FastAPI", "Postgres", "Redis", "ARQ", "Next.js", "Caddy", "OpenAI"]) {
+    for (const tech of ["FastAPI", "Postgres", "Redis", "ARQ", "Next.js", "Caddy", "Claude"]) {
       expect(screen.getByText(tech)).toBeInTheDocument();
     }
   });

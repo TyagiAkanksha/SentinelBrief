@@ -18,15 +18,24 @@ from worker.llm_factory import build_llm_client
 from worker.triage import TriagePipeline
 
 _ENV_EXAMPLE = Path(__file__).resolve().parent.parent / ".env.example"
+_FALLBACK_HEADER = "# OpenAI / NVIDIA NIM fallback"
 _FALLBACK_LINE = re.compile(r"^#\s{3}([A-Z][A-Z0-9_]*)=(.*)$")
 
 
 def _fallback_env() -> dict[str, str]:
-    """KEY=VALUE pairs from the three-space `#   KEY=VALUE` lines of the fallback block."""
+    """KEY=VALUE pairs from the run of `#   KEY=VALUE` lines under the fallback header only."""
     env: dict[str, str] = {}
+    in_block = False
     for line in _ENV_EXAMPLE.read_text().splitlines():
+        if line.startswith(_FALLBACK_HEADER):
+            in_block = True
+            continue
         match = _FALLBACK_LINE.match(line)
         if match is None:
+            if in_block and env:
+                break  # the block is the header's comment, then one run of `#   KEY=VALUE`
+            continue
+        if not in_block:
             continue
         value = match.group(2).strip()
         if len(value) >= 2 and value[0] == value[-1] == "'":

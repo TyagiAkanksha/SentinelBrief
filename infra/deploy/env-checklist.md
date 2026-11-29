@@ -27,14 +27,14 @@ unless the production compose file pins something else).
 | `LLM_BASE_URL` | N | compose (pinned) | `https://api.openai.com/v1` |
 | `LLM_JSON_MODE` | N | default | `json_object` (`.env.example` default). |
 | `LLM_TIMEOUT_S` | N | default | `60` seconds — per-request LLM HTTP timeout (`.env.example` default). |
-| `LLM_PROVIDER` | N | default | `anthropic` (default since v1.8; the official Anthropic SDK, `LLM_API_KEY` holds the Anthropic key; set `CHEAP_MODEL=claude-haiku-5-5`, `STRONG_MODEL=claude-sonnet-5-5` and a `MODEL_PRICES_JSON` pricing both, all four settings in one deploy); `openai` is the optional OpenAI-compatible fallback. |
-| `LLM_EFFORT` | N | default | `low` — Anthropic adaptive-thinking effort; ignored by the openai provider. |
-| `LLM_MAX_TOKENS` | N | default | `4096` — Anthropic `max_tokens` per call (thinking tokens count against it); ignored by the openai provider. |
-| `CHEAP_MODEL` | N | compose (pinned) | `gpt-4o-mini` |
-| `STRONG_MODEL` | N | compose (pinned) | `gpt-5.4` |
+| `LLM_PROVIDER` | N | compose (pinned) | `anthropic` (default since v1.8; the official Anthropic SDK, `LLM_API_KEY` holds the Anthropic key; set `CHEAP_MODEL=claude-haiku-5-5`, `STRONG_MODEL=claude-sonnet-5-5` and a `MODEL_PRICES_JSON` pricing both, all four settings in one deploy); `openai` is the optional OpenAI-compatible fallback. |
+| `LLM_EFFORT` | N | compose (pinned) | `low` — Anthropic adaptive-thinking effort; ignored by the openai provider. |
+| `LLM_MAX_TOKENS` | N | compose (pinned) | `4096` — Anthropic `max_tokens` per call (thinking tokens count against it); ignored by the openai provider. |
+| `CHEAP_MODEL` | N | compose (pinned) | `claude-haiku-5-5` |
+| `STRONG_MODEL` | N | compose (pinned) | `claude-sonnet-5-5` |
 | `ESCALATE_SEVERITY_GTE` | N | default | `4` (`.env.example` default, PRD §6.4). |
 | `ESCALATE_CONFIDENCE_LT` | N | default | `0.6` (`.env.example` default, PRD §6.4). |
-| `MODEL_PRICES_JSON` | N | compose (pinned) | USD/million-token prices for `gpt-4o-mini` and `gpt-5.4` — see `infra/deploy/prod/docker-compose.yml`'s `x-shared-env`. |
+| `MODEL_PRICES_JSON` | N | compose (pinned) | USD/million-token prices for Haiku 5.5 / Sonnet 5.5 (active) plus `gpt-4o-mini` / `gpt-5.4` (kept priced for the openai rollback) — see `infra/deploy/prod/docker-compose.yml`'s `x-shared-env`. |
 | `TRIAGE_PROMPT_VERSION` | N | compose (pinned) | `triage-v4` |
 | `JUDGE_PROMPT_VERSION` | N | default | `judge-v1` (`.env.example` default, PRD §7.3) — the LLM-as-judge's rubric prompt version; read by `evals/judge.py`, never `api`/`worker`. |
 | `EVAL_GATE_SEVERITY_DROP_POINTS` | N | default | `3` (`.env.example` default, PRD §7.4) — nightly CI gate threshold; read by `evals/gate.py`, never `api`/`worker`. |

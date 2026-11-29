@@ -72,7 +72,7 @@ describe("AboutPage", () => {
 
     expect(screen.getByText("At a glance — tech stack")).toBeInTheDocument();
     expect(screen.getByText("Caddy")).toBeInTheDocument();
-    expect(screen.getByText("OpenAI")).toBeInTheDocument();
+    expect(screen.getByText("Claude")).toBeInTheDocument();
   });
 });
 

@@ -1,6 +1,6 @@
 # SentinelBrief — Product Requirements Document
 
-**Version:** 1.5 · **Owner:** Akanksha Tyagi · **Status:** Approved for build · **Changelog:** §15
+**Version:** 1.8 · **Owner:** Akanksha Tyagi · **Status:** Approved for build · **Changelog:** §15
 **One-liner:** An LLM-powered triage layer that reads incoming security alerts, gathers context via tool calls, and gives analysts a ranked, explained queue instead of raw JSON — with a published evaluation harness measuring how well it does.
 
 ---
@@ -82,7 +82,7 @@ All boxes on the right run as containers on **one app host** behind Caddy (`cadd
 | Worker | ARQ | Async-native, shares the FastAPI codebase and async LLM client; ~40 lines of setup vs Celery's sprawl |
 | Queue / cache / pubsub | Redis 7 | Job queue (ARQ), verdict pub/sub for SSE, rate-limit counters |
 | Database | PostgreSQL 16 + SQLAlchemy 2 **async** (psycopg 3) + Alembic | Boring, correct. No pgvector (see non-goals) |
-| LLM | Anthropic Claude via the official `anthropic` SDK by default (v1.8; tiers `claude-haiku-5-5` / `claude-sonnet-5-5`), with an opt-in OpenAI-compatible endpoint (`LLM_PROVIDER=openai`, `LLM_BASE_URL`; OpenAI or NVIDIA NIM) behind a thin internal client interface; structured output via `json_object` + schema in the prompt, validated by Pydantic | Two-tier routing (§6.4). Provider swap is config-only. Default provider (v1.8; added v1.7): `LLM_PROVIDER=anthropic` uses the official `anthropic` SDK (tiers `CHEAP_MODEL=claude-haiku-5-5`, `STRONG_MODEL=claude-sonnet-5-5`, both priced) behind the same interface; schema-in-prompt + Pydantic validation, no `temperature` |
+| LLM | Anthropic Claude via the official `anthropic` SDK by default (v1.8; tiers `claude-haiku-5-5` / `claude-sonnet-5-5`), with an opt-in OpenAI-compatible endpoint (`LLM_PROVIDER=openai`, `LLM_BASE_URL`; OpenAI or NVIDIA NIM) behind a thin internal client interface; structured output via the schema in the prompt (plus `response_format: json_object` on the `openai` provider), validated by Pydantic | Two-tier routing (§6.4). Provider swap is config-only. `LLM_PROVIDER=anthropic` (the default since v1.8; added v1.7) uses the official `anthropic` SDK (tiers `CHEAP_MODEL=claude-haiku-5-5`, `STRONG_MODEL=claude-sonnet-5-5`, both priced) behind the same interface; schema-in-prompt + Pydantic validation, no `temperature` |
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind | Matches author's existing stack; served from the app host behind Caddy (§11) |
 | Honeypot | Cowrie (SSH honeypot) | Lightweight; captures usernames, passwords, and full command sessions — rich triage material |
 | Reverse proxy | Caddy | Automatic TLS; overwrites `X-Forwarded-For` so in-app rate limits key on the real client IP |
@@ -202,7 +202,7 @@ The model decides which tools to call; the worker executes them and returns resu
 Tool results are truncated to a per-tool token budget before being fed back (e.g., max 40 commands from a session, summarized count beyond that).
 
 ### 6.4 Two-tier model routing
-1. Every alert goes to the **cheap model** first (e.g., `gpt-4o-mini`-class).
+1. Every alert goes to the **cheap model** first (e.g., `claude-haiku-5-5`-class; `gpt-4o-mini` on the OpenAI fallback).
 2. Escalate the same context to the **strong model** iff: cheap verdict `severity >= 4` OR `confidence < 0.6`.
 3. Record both models and the escalation decision on the verdict. Routing thresholds live in config, not code.
 

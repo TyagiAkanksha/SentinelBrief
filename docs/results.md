@@ -12,8 +12,8 @@ Published, versioned results of the SentinelBrief evaluation harness (PRD §7).
   model-tier *agreement* metric, not accuracy against human ground truth. The labels were produced
   by `gpt-5.4` on 2026-09-19. Rows dated before 2026-11-29 ran OpenAI triage/judge models, so
   labeler and triage shared a provider family — a self-consistency signal, not an independent
-  evaluation. From 2026-11-29 the triage and judge run on Claude (`claude-haiku-5-5` →
-  `claude-sonnet-5-5`), so those rows measure cross-provider agreement with the `gpt-5.4` labels —
+  evaluation. Rows dated 2026-11-29 and later ran triage and judge on Claude (`claude-haiku-5-5` →
+  `claude-sonnet-5-5`; production itself has run Claude since 2026-11-16), so those rows measure cross-provider agreement with the `gpt-5.4` labels —
   still not human ground truth. Human labeling remains the intended future upgrade; when it lands
   the rows will carry `labeled_by="human"` and this note will change.
 - Every v2 run is **appended** — including runs whose numbers got worse than the previous row.

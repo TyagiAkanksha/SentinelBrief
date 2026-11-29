@@ -72,7 +72,10 @@ def test_env_example_has_no_uncommented_gpt_model_id() -> None:
     assert not offenders, f"uncommented gpt-* value(s) in .env.example: {sorted(offenders)}"
 
 
-def test_default_provider_with_claude_ids_builds_anthropic_client() -> None:
+def test_default_provider_with_claude_ids_builds_anthropic_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
     settings = Settings(
         llm_api_key=_DUMMY_KEY,
         cheap_model=_HAIKU,

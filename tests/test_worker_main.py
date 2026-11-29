@@ -58,7 +58,6 @@ def test_missing_database_url_raises_config_error(monkeypatch: pytest.MonkeyPatc
     monkeypatch.delenv("MODEL_PRICES_JSON", raising=False)
     monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:6399/0")
     monkeypatch.setenv("LLM_API_KEY", "sk-test")
-    monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("CHEAP_MODEL", "fake-model")
     monkeypatch.setenv(
         "MODEL_PRICES_JSON", '{"fake-model":{"input_per_mtok":"0","output_per_mtok":"0"}}'
@@ -81,7 +80,6 @@ def test_missing_redis_url_raises_config_error(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.delenv("MODEL_PRICES_JSON", raising=False)
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:1/x")
     monkeypatch.setenv("LLM_API_KEY", "sk-test")
-    monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("CHEAP_MODEL", "fake-model")
     monkeypatch.setenv(
         "MODEL_PRICES_JSON", '{"fake-model":{"input_per_mtok":"0","output_per_mtok":"0"}}'
