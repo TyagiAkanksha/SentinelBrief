@@ -240,6 +240,7 @@ async def test_startup_builds_the_seams_and_shutdown_closes_them(
         # Neither host resolves/accepts a real connection: `startup` must not need one (no
         # DB/Redis connection is made — SQLAlchemy/ArqRedis both connect lazily).
         settings = Settings(
+            llm_provider="openai",
             llm_api_key=SecretStr("sk-test"),
             cheap_model="fake-model",
             model_prices_json={
@@ -293,6 +294,7 @@ async def test_startup_installs_a_redis_backed_reputation_cache(
     try:
         module = importlib.import_module("worker.main")
         settings = Settings(
+            llm_provider="openai",
             llm_api_key=SecretStr("sk-test"),
             cheap_model="fake-model",
             model_prices_json={

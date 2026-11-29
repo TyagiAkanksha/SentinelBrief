@@ -392,6 +392,7 @@ def test_live_with_unpriced_model_exit_1(
     spend" (`worker/llm_client.py`). The bogus `--database-url` is never reached: if the check
     order were wrong, this would surface as `error: database_error:` instead."""
     monkeypatch.setenv("LLM_API_KEY", "x")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.setenv("CHEAP_MODEL", "unpriced-model")
     monkeypatch.delenv("MODEL_PRICES_JSON", raising=False)
 

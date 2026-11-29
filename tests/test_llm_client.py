@@ -353,6 +353,7 @@ def test_from_settings_happy_path_configures_client() -> None:
     does not affect it.
     """
     settings = Settings(
+        llm_provider="openai",
         cheap_model="m",
         model_prices_json={"m": {"input_per_mtok": "0.15", "output_per_mtok": "0.60"}},
         llm_base_url="http://example.test/v1",
@@ -430,6 +431,7 @@ def test_from_settings_uses_llm_timeout_s() -> None:
     `tests/test_worker_job.py`'s use of the same `extra="ignore"` RED shape).
     """
     settings = Settings(
+        llm_provider="openai",
         cheap_model="m",
         model_prices_json={"m": {"input_per_mtok": "0.15", "output_per_mtok": "0.60"}},
         llm_timeout_s=12.5,

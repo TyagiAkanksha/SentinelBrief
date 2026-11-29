@@ -284,6 +284,14 @@ Expected: `[]`.
 
 _(CHECK 6, T+48 h re-run, 2026-09-14T18:58Z.)_
 
+**Running this check under the default Claude provider (`LLM_PROVIDER=anthropic`, the default
+since v1.8):** the dated results above are from the OpenAI-compatible provider and stay as
+recorded. Only `worker/anthropic_llm_client.py` imports `anthropic`, and LLM egress goes to the
+Anthropic API (`/v1/messages`), so the OpenAI patterns above read `0` for the worker. Use the
+provider-neutral patterns instead: `grep -ciE '/v1/messages|chat/completions|api.openai.com|api.anthropic.com'`
+on the api (expected `0`) and the worker (expected `> 0`), and in the import check replace
+`m.startswith('openai')` with `m.startswith(('openai', 'anthropic'))` (expected `[]`).
+
 ## 7. Backups
 
 ```sh

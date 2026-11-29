@@ -86,25 +86,28 @@ secret (required in every environment; the API refuses to boot with it empty):
 python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Set `LLM_API_KEY`, `CHEAP_MODEL`, and the matching entry in `MODEL_PRICES_JSON`. Any
-OpenAI-compatible endpoint works: leave `LLM_BASE_URL` at its default for OpenAI, or point it at
-NVIDIA NIM's `https://integrate.api.nvidia.com/v1` with a free key. **Never commit `.env`** (it is
-gitignored; only `.env.example` is tracked).
+Set `LLM_API_KEY` to your Anthropic key. `.env.example` already carries the Claude defaults:
+`LLM_PROVIDER=anthropic`, `CHEAP_MODEL=claude-haiku-5-5`, `STRONG_MODEL=claude-sonnet-5-5` and a
+`MODEL_PRICES_JSON` pricing both (Haiku 5.5 $0.10 in / $0.50 out, Sonnet 5.5 $2.00 / $10.00 per
+1M tokens; Haiku 5.5 prompts over 100K tokens are priced $0.50/$2.50 per MTok). **Never commit
+`.env`** (it is gitignored; only `.env.example` is tracked).
 
-**Switching to Anthropic (optional; the default stays OpenAI-compatible).** In `.env` set
-`LLM_PROVIDER=anthropic`, `LLM_API_KEY` to your Anthropic key, `CHEAP_MODEL=claude-haiku-5-5`,
-`STRONG_MODEL=claude-sonnet-5-5`, and `MODEL_PRICES_JSON` pricing both
-(`'{"claude-haiku-5-5":{"input_per_mtok":"0.10","output_per_mtok":"0.50"},"claude-sonnet-5-5":{"input_per_mtok":"2.00","output_per_mtok":"10.00"}}'`).
-Haiku 5.5 prompts over 100K tokens are priced $0.50/$2.50 per MTok. Switch all four settings
-(`LLM_PROVIDER`, `LLM_API_KEY`, `CHEAP_MODEL`/`STRONG_MODEL`, `MODEL_PRICES_JSON`) in ONE deploy and
-roll back the same way. Thinking tokens count as output, so `DAILY_TOKEN_BUDGET` may need retuning.
-Measure the refusal rate on the golden set before any production flip: the Anthropic safety
-classifiers can refuse security-payload content, and a refusal fails the alert closed.
-Optional: `LLM_EFFORT` (`low` default) and `LLM_MAX_TOKENS` (`4096` default). `LLM_BASE_URL` is
-ignored. A model id that disagrees with the provider (e.g. `gpt-*` with `anthropic`) fails at boot.
-Roll back by restoring `LLM_PROVIDER=openai` and the previous key, models and prices. Production
-runs the Anthropic provider since 2026-11-16 (owner decision; deploy `ad00215`). **Caution:** eval and judge scores produced with a different
-model are not comparable to the recorded baselines — re-baseline, or keep the judge model fixed.
+Thinking tokens count as output, so `DAILY_TOKEN_BUDGET` may need retuning. Measure the refusal
+rate on the golden set before any production flip: the Anthropic safety classifiers can refuse
+security-payload content, and a refusal fails the alert closed. Optional: `LLM_EFFORT` (`low`
+default) and `LLM_MAX_TOKENS` (`4096` default). A model id that disagrees with the provider (e.g.
+`gpt-*` with `anthropic`) fails at boot. Production runs the Anthropic provider since 2026-11-16
+(owner decision; deploy `ad00215`). **Caution:** scores across different models are not
+comparable; eval and judge scores produced with a different model than the recorded baselines
+need a re-baseline, or keep the judge model fixed.
+
+**Using OpenAI or NVIDIA NIM instead (optional fallback).** Any OpenAI-compatible endpoint still
+works. In `.env` set `LLM_PROVIDER=openai`, `LLM_API_KEY` to that provider's key, `CHEAP_MODEL`
+(and `STRONG_MODEL`) to its model ids, and the matching `MODEL_PRICES_JSON` entries.
+`LLM_BASE_URL` (read by the `openai` provider only) defaults to OpenAI; point it at NVIDIA NIM's
+`https://integrate.api.nvidia.com/v1` with a free key. Switch all four settings (`LLM_PROVIDER`,
+`LLM_API_KEY`, `CHEAP_MODEL`/`STRONG_MODEL`, `MODEL_PRICES_JSON`) in ONE deploy; rolling back to
+Claude is the same switch in reverse.
 
 `Settings` (`core/config.py`) never loads `.env` itself — the compose `api` and `worker` services
 do, via `env_file`. Every host-side command below (step 2, `scripts/seed_dev.py --live`, `worker.

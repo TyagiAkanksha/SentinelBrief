@@ -1,7 +1,8 @@
-"""The commented Anthropic example in `.env.example` must actually boot (final-review I3/C1).
+"""The active Claude default in `.env.example` must actually boot (final-review I3/C1).
 
-Parses the example block, builds `Settings` from it, then runs the same construction chain
-`worker.main.startup` uses (`build_llm_client` + `TriagePipeline.from_settings`), with no network.
+Parses the active (uncommented) lines, builds `Settings` from them, then runs the same
+construction chain `worker.main.startup` uses (`build_llm_client` +
+`TriagePipeline.from_settings`), with no network.
 """
 
 from __future__ import annotations
@@ -17,23 +18,15 @@ from worker.llm_factory import build_llm_client
 from worker.triage import TriagePipeline
 
 _ENV_EXAMPLE = Path(__file__).resolve().parent.parent / ".env.example"
-_EXAMPLE_LINE = re.compile(r"^#\s{3}([A-Z][A-Z0-9_]*)=(.*)$")
+_EXAMPLE_LINE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 
 
 def _example_env() -> dict[str, str]:
-    """KEY=VALUE pairs from the three-space `#   KEY=VALUE` lines of the Anthropic example block."""
+    """KEY=VALUE pairs from the active (uncommented) lines of `.env.example`."""
     env: dict[str, str] = {}
-    in_block = False
     for line in _ENV_EXAMPLE.read_text().splitlines():
-        if line.startswith("# Anthropic example"):
-            in_block = True
-            continue
         match = _EXAMPLE_LINE.match(line)
-        if not in_block:
-            continue
         if match is None:
-            if env:  # first line after the block's KEY=VALUE run ends it
-                break
             continue
         value = match.group(2).strip()
         if len(value) >= 2 and value[0] == value[-1] == "'":

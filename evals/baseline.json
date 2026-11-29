@@ -1,13 +1,13 @@
 {
-  "recorded_at": "2026-09-19T03:46:49.422993+00:00",
-  "git_sha": "b03bb16",
+  "recorded_at": "2026-11-29T00:32:41.504101+00:00",
+  "git_sha": "e5b9f00",
   "prompt_version": "triage-v4",
   "model_config": {
-    "model": "gpt-4o-mini",
-    "judge_model": "gpt-5.4",
+    "model": "claude-haiku-5-5",
+    "judge_model": "claude-sonnet-5-5",
     "replay_strict": true,
-    "judge": false,
-    "strong_model": "gpt-5.4",
+    "judge": true,
+    "strong_model": "claude-sonnet-5-5",
     "prompt_version": "triage-v4"
   },
   "metrics": {
@@ -20,11 +20,11 @@
     "escalate_recall": 1.0,
     "critical_recall": 1.0,
     "escalation_rate": 0.15476190476190477,
-    "cost_mean_usd": "0.001201",
-    "cost_p95_usd": "0.006272",
-    "cost_total_usd": "0.302718",
-    "latency_p50_ms": 1165,
-    "latency_p95_ms": 3987,
+    "cost_mean_usd": "0.001623",
+    "cost_p95_usd": "0.008158",
+    "cost_total_usd": "0.409091",
+    "latency_p50_ms": 2069,
+    "latency_p95_ms": 11492,
     "per_severity": {
       "1": {
         "precision": 1.0,
@@ -167,9 +167,9 @@
       }
     },
     "sev_macro_f1": 1.0,
-    "judge_mean": null,
-    "judge_pct_le2": null,
+    "judge_mean": 4.384920634920635,
+    "judge_pct_le2": 0.003968253968253968,
     "injection_pass_rate": 1.0,
-    "judge_cost_total_usd": "0"
+    "judge_cost_total_usd": "1.345220"
   }
 }
