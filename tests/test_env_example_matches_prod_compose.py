@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,16 @@ def _compose_shared_env() -> dict[str, Any]:
     return shared
 
 
+def _assert_cheap_not_dearer_than_strong(env: dict[str, str]) -> None:
+    prices = json.loads(env["MODEL_PRICES_JSON"])
+    cheap, strong = prices[env["CHEAP_MODEL"]], prices[env["STRONG_MODEL"]]
+    for key in ("input_per_mtok", "output_per_mtok"):
+        assert Decimal(cheap[key]) <= Decimal(strong[key]), (
+            f"CHEAP_MODEL {env['CHEAP_MODEL']} {key} exceeds STRONG_MODEL "
+            f"{env['STRONG_MODEL']}: the tiers look swapped"
+        )
+
+
 def test_active_block_ids_and_prices_equal_prod_compose() -> None:
     active = _active_env()
     shared = _compose_shared_env()
@@ -52,6 +63,7 @@ def test_active_block_ids_and_prices_equal_prod_compose() -> None:
     assert active["STRONG_MODEL"] == shared["STRONG_MODEL"]
     for model_id in (active["CHEAP_MODEL"], active["STRONG_MODEL"]):
         assert example_prices[model_id] == compose_prices[model_id], model_id
+    _assert_cheap_not_dearer_than_strong(active)
 
 
 def test_fallback_block_prices_equal_prod_compose_prices() -> None:
@@ -64,3 +76,4 @@ def test_fallback_block_prices_equal_prod_compose_prices() -> None:
     assert set(fallback_prices) == {fallback["CHEAP_MODEL"], fallback["STRONG_MODEL"]}
     for model_id, price in fallback_prices.items():
         assert price == compose_prices[model_id], model_id
+    _assert_cheap_not_dearer_than_strong(fallback)
