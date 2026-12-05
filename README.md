@@ -6,14 +6,19 @@ analysts a ranked, explained queue instead of raw JSON — with a published eval
 measuring how well it does.
 
 **Status:** M7 (eval hardening) complete — the nightly gate runs against real golden-set v2 results
-(`docs/results.md`). Phase-1 deploy live at `https://sentinelbrief.tyagiakanksha.com` triaging real
-Cowrie traffic (48 h soak passed 2026-09-14). M8 (live dashboard with SSE updates, `/stats`/`/about`,
-per-IP rate limiting, admin-gated capped retriage, a daily token-budget breaker, and the dark/light
-UI below) is in progress. The build plan lives in [`docs/plans/`](docs/plans/README.md); the spec is
+(`docs/results.md`). Phase-1 deploy at `https://sentinelbrief.tyagiakanksha.com` triaged real
+Cowrie traffic from 2026-09-12 until the pause (48 h soak passed 2026-09-14). M8 (live dashboard
+with SSE updates, `/stats`/`/about`, per-IP rate limiting, admin-gated capped retriage, a daily
+token-budget breaker, and the dark/light UI below) is in progress. The build plan lives in [`docs/plans/`](docs/plans/README.md); the spec is
 [`PRD.md`](PRD.md).
 
+**Paused since 2026-12-05** to cut running cost. The dashboard at
+`https://sentinelbrief.tyagiakanksha.com` stays up and shows the 11,026 alerts collected up to the
+pause; the honeypot, the triage worker and the nightly eval are off, so nothing new arrives. What is
+off and how to resume: [`docs/deployment.md`](docs/deployment.md) → "Paused state".
+
 [![nightly-eval](https://github.com/TyagiAkanksha/SentinelBrief/actions/workflows/nightly-eval.yml/badge.svg)](https://github.com/TyagiAkanksha/SentinelBrief/actions/workflows/nightly-eval.yml)
-A nightly job replays the golden-set v2 harness and fails the build on a PRD §7.4 regression against the committed baseline (`docs/results.md` § Gate). The gate is proven to bite: a deliberately worsened prompt (`triage-v5-worse`, inverted severity rubric, kept on the never-merged `proof/m7-worsened-prompt` branch) fails it on severity_exact (1.00 → 0.04) and critical_recall (1.00 → 0.00) — see the `triage-v5-worse` row in the results table.
+A nightly job (disabled during the pause; the badge shows its last run) replays the golden-set v2 harness and fails the build on a PRD §7.4 regression against the committed baseline (`docs/results.md` § Gate). The gate is proven to bite: a deliberately worsened prompt (`triage-v5-worse`, inverted severity rubric, kept on the never-merged `proof/m7-worsened-prompt` branch) fails it on severity_exact (1.00 → 0.04) and critical_recall (1.00 → 0.00) — see the `triage-v5-worse` row in the results table.
 
 ## What it does
 
