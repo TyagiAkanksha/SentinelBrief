@@ -4,6 +4,10 @@
 is the doc of record: the box must match this file and the committed copies under
 `infra/deploy/prod/`, or the drift is committed back in the same sitting.
 
+**Paused since 2026-12-05 (owner decision, to cut cost).** The dashboard and the API stay up and
+serve the data collected up to the pause; nothing new is ingested or triaged. See
+[Paused state](#paused-state-since-2026-12-05) for what is off and how to resume.
+
 It is the same single-host shape the author's AdvisorDesk runs in production (live since
 2026-08-09), with the differences listed at the end.
 
@@ -61,9 +65,9 @@ Honeypot EC2 (separate VPC/account, SSM only, Cowrie on :22) ──HTTPS POST─
 | App-host VPC id | `vpc-00735b325754614bd` (default VPC) |
 | Honeypot VPC id | `vpc-0299952fca49b28e2` (10.99.0.0/24) |
 | App-host instance id | `i-0227c9985795b0a55` (t3.small) |
-| Honeypot instance id | `i-0d39be212c09e3072` (t4g.nano) |
+| Honeypot instance id | `i-0d39be212c09e3072` (t4g.nano) — **stopped since 2026-12-05** |
 | App-host Elastic IP | `52.3.248.39` |
-| Honeypot Elastic IP | `54.152.86.189` |
+| Honeypot Elastic IP | none — `54.152.86.189` was released on 2026-12-05 (a resume gets a new address) |
 | App-host security group | `sentinelbrief-app` (`sg-076bc72600a052d6a`) |
 | Honeypot security group | `sentinelbrief-honeypot` (`sg-07e626008120d8170`) |
 | App-host IAM role | `sentinelbrief-app-host` |
@@ -71,6 +75,48 @@ Honeypot EC2 (separate VPC/account, SSM only, Cowrie on :22) ──HTTPS POST─
 | S3 backup bucket | `sentinelbrief-backups-181040156847` |
 | ECR repositories | `sentinelbrief/api`, `sentinelbrief/web` (`181040156847.dkr.ecr.us-east-1.amazonaws.com`) |
 | Domain | `sentinelbrief.tyagiakanksha.com`, `api.sentinelbrief.tyagiakanksha.com` |
+
+## Paused state (since 2026-12-05)
+
+Owner decision of 2026-12-05: stop everything that creates new data or spends LLM tokens, and keep
+the dashboard serving what was collected. State at the pause: 11,026 alerts (7,691 triaged, 3,334
+failed, 1 pending since 2026-09-19 that was never queued again), last alert received
+2026-12-05 21:17:57 UTC.
+
+| What | State during the pause | How it was done (executed 2026-12-05) |
+|---|---|---|
+| Honeypot instance | stopped; its disk is kept, so Cowrie's data and the shipper's tail position and spool are intact | `aws ec2 stop-instances --instance-ids i-0d39be212c09e3072` |
+| Honeypot Elastic IP | released | `aws ec2 disassociate-address`, then `aws ec2 release-address --allocation-id eipalloc-0b3a0845593a868a1` |
+| `worker` container | stopped (`Exited (0)`); the queue was empty and no job was in flight | on the box: `docker compose stop worker` |
+| Nightly eval workflow | disabled, so no scheduled run | `gh workflow disable nightly-eval.yml` |
+| `caddy`, `web`, `api`, `postgres`, `redis`, the backup timer | unchanged, running | — |
+
+What still bills: the app host (t3.small), its Elastic IP, both disks (20 GB + 8 GB gp3), ECR image
+storage and the S3 backups.
+
+While paused:
+
+- **Never run a bare `docker compose up -d` on the box** — it starts `worker` again. Name the
+  services (`docker compose up -d api web`), as the 2026-11-29 deploy did. A reboot does not start
+  it: `restart: unless-stopped` honours a manual stop.
+- The dashboard's stream still connects and sends heartbeats, so its indicator reads "Live" even
+  though no new alert can arrive.
+
+### Resuming (not executed — written at the pause)
+
+1. Honeypot: `aws ec2 start-instances --instance-ids i-0d39be212c09e3072`. It needs a public IPv4
+   address for outbound 443 (SSM and the ingest POST). Its subnet auto-assigns one at launch;
+   whether a stopped instance whose Elastic IP was released gets one on start was not tested. Check
+   `PublicIpAddress` in `aws ec2 describe-instances`; if it is empty, run
+   `aws ec2 allocate-address --domain vpc` and `aws ec2 associate-address`, and record the new
+   address in the table above. Nothing depends on the honeypot's address staying the same. Cowrie
+   (`restart: unless-stopped`) and the shipper (`systemctl enable --now` in the runbook) start on
+   boot; the shipper resumes from its saved tail position and drains anything spooled.
+2. Worker: on the box, `cd /opt/sentinelbrief && docker compose up -d worker`.
+3. Nightly eval: `gh workflow enable nightly-eval.yml`.
+4. Re-run `infra/deploy/VERIFY.md` — at least `/healthz`, the signed POST from the honeypot host
+   reaching `triaged`, and the honeypot hardening check — and delete this section's "paused"
+   markers in the same sitting.
 
 ## Deploy-day notes
 
