@@ -319,14 +319,27 @@ def test_caddy_mounts_caddyfile_read_only_and_persists_data(
     assert ("caddy_data", "/data") in named_volumes, named_volumes
 
 
-def test_web_environment_is_exactly_hostname_port_api_url(
+def test_web_environment_is_hostname_port_api_url_plus_optional_paused_since(
     rendered_prod_compose_config: dict[str, Any],
 ) -> None:
     """Brief Interfaces: `web` gets no `env_file:` (it never sees a backend secret — the one
-    internet-facing SSR surface); its rendered environment is exactly `HOSTNAME`, `PORT`,
-    `API_URL`, and `API_URL` points at the compose-network `api` service, not a public hostname.
+    internet-facing SSR surface); its rendered environment is `HOSTNAME`, `PORT`, `API_URL` plus
+    at most one optional non-secret variable, `PAUSED_SINCE` (a `YYYY-MM-DD` date), and `API_URL`
+    points at the compose-network `api` service, not a public hostname.
     """
     web = rendered_prod_compose_config["services"]["web"]
+    keys = set(web["environment"])
 
-    assert set(web["environment"]) == {"HOSTNAME", "PORT", "API_URL"}, web["environment"]
+    assert (
+        {"HOSTNAME", "PORT", "API_URL"}
+        <= keys
+        <= {
+            "HOSTNAME",
+            "PORT",
+            "API_URL",
+            "PAUSED_SINCE",
+        }
+    ), web["environment"]
     assert web["environment"]["API_URL"] == "http://api:8000"
+    if "PAUSED_SINCE" in keys:
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(web["environment"]["PAUSED_SINCE"]))
