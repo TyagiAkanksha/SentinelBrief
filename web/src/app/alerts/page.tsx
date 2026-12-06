@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { pageHref, parseListQuery, toQueryString } from "@/lib/alerts-query";
 import type { SearchParams } from "@/lib/alerts-query";
 import { getJson } from "@/lib/api/server";
+import { pausedSince } from "@/lib/pause";
 import type { PaginatedAlerts } from "@/types/api";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,10 @@ export default async function AlertsPage({
 
   return (
     <section>
-      <PageHeader title="Alert queue" actions={<AlertStreamRefresher />} />
+      <PageHeader
+        title="Alert queue"
+        actions={pausedSince() === null ? <AlertStreamRefresher /> : undefined}
+      />
       <div className="space-y-4">
         <FilterBar query={query} />
         <AlertQueue page={page} error={error} now={now} hrefForPage={(p) => pageHref(query, p)} />

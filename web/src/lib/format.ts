@@ -103,3 +103,11 @@ export function formatDatetimeLocalUtc(iso: string): string {
   const pad = (n: number): string => String(n).padStart(2, "0");
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-05" -> "5 Dec 2026". Fixed English month abbreviations, no Intl, no time zone. */
+export function formatDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-");
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+}

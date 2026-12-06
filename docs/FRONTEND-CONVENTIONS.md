@@ -83,6 +83,9 @@ read-only app with no login anywhere (PRD §9).
   build time (prerender), so the Dockerfile passes it as both a build arg and a runtime env var.
   Both modules throw when their variable is unset under `NODE_ENV=production`: a missing env var
   in a production build is a deploy-config bug, not a runtime edge case to degrade around.
+- **`PAUSED_SINCE` is optional, server-only and read at runtime** through `src/lib/pause.ts`; the
+  root layout is `force-dynamic` so it is never inlined at build. A malformed value means "not
+  paused", never an error.
 - **Nothing on any page triggers compute** (PRD §9): no page or hook may call an endpoint that
   runs triage. The only write endpoint (`retriage`) is admin-token gated and has no UI.
 

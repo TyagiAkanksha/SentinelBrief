@@ -105,6 +105,8 @@ unless the production compose file pins something else).
 | `PORT` | N — **pinned** | compose (pinned) | `3000` |
 | `API_URL` | N — **pinned** | compose (pinned) | `http://api:8000` — see the build-time row above; needed again at runtime for server-side per-request calls. |
 
+| `PAUSED_SINCE` | N — optional | compose, only while production is paused | `YYYY-MM-DD` (the pause date). Read per request; unset = no notice. |
+
 No other variables — the `web` container never receives a backend secret (`env_file` is set on
 `api`/`worker` only, never `web`).
 
