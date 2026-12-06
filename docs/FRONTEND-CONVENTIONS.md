@@ -85,7 +85,8 @@ read-only app with no login anywhere (PRD §9).
   in a production build is a deploy-config bug, not a runtime edge case to degrade around.
 - **`PAUSED_SINCE` is optional, server-only and read at runtime** through `src/lib/pause.ts`; the
   root layout is `force-dynamic` so it is never inlined at build. A malformed value means "not
-  paused", never an error.
+  paused", never an error — so quote the date in compose YAML (`"2026-12-05"`); unquoted, YAML
+  makes it a timestamp and the notice silently does not show.
 - **Nothing on any page triggers compute** (PRD §9): no page or hook may call an endpoint that
   runs triage. The only write endpoint (`retriage`) is admin-token gated and has no UI.
 

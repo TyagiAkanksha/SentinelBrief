@@ -104,11 +104,10 @@ unless the production compose file pins something else).
 | `HOSTNAME` | N — **pinned** | compose (pinned) | `0.0.0.0` |
 | `PORT` | N — **pinned** | compose (pinned) | `3000` |
 | `API_URL` | N — **pinned** | compose (pinned) | `http://api:8000` — see the build-time row above; needed again at runtime for server-side per-request calls. |
+| `PAUSED_SINCE` | N — optional | compose, only while production is paused | `"2026-12-05"` (a `YYYY-MM-DD` pause date) — quote it: unquoted YAML turns it into a timestamp and the notice silently does not show. Read per request; absent = no notice. To end the pause, delete the line (do not blank it: the compose guard rejects an empty value). |
 
-| `PAUSED_SINCE` | N — optional | compose, only while production is paused | `YYYY-MM-DD` (the pause date). Read per request; unset = no notice. |
-
-No other variables — the `web` container never receives a backend secret (`env_file` is set on
-`api`/`worker` only, never `web`).
+No other variables — `PAUSED_SINCE` is the only optional one, and it is not a secret; the `web`
+container never receives a backend secret (`env_file` is set on `api`/`worker` only, never `web`).
 
 ## `caddy`
 
