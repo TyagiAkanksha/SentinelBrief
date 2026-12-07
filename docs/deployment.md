@@ -89,6 +89,7 @@ failed, 1 pending since 2026-09-19 that was never queued again), last alert rece
 | Honeypot Elastic IP | released | `aws ec2 disassociate-address`, then `aws ec2 release-address --allocation-id eipalloc-0b3a0845593a868a1` |
 | `worker` container | stopped (`Exited (0)`); the queue was empty and no job was in flight | on the box: `docker compose stop worker` |
 | Nightly eval workflow | disabled, so no scheduled run | `gh workflow disable nightly-eval.yml` |
+| Dashboard notice | on since the 2026-12-06 deploy of `b79c244`: `PAUSED_SINCE: "2026-12-05"` on the `web` container | compose edit, then on the box `docker compose pull api web` and `docker compose up -d api web` |
 | `caddy`, `web`, `api`, `postgres`, `redis`, the backup timer | unchanged, running | — |
 
 What still bills: the app host (t3.small), its Elastic IP, both disks (20 GB + 8 GB gp3), ECR image
@@ -99,8 +100,9 @@ While paused:
 - **Never run a bare `docker compose up -d` on the box** — it starts `worker` again. Name the
   services (`docker compose up -d api web`), as the 2026-11-29 deploy did. A reboot does not start
   it: `restart: unless-stopped` honours a manual stop.
-- The dashboard's stream still connects and sends heartbeats, so its indicator reads "Live" even
-  though no new alert can arrive.
+- The dashboard shows a paused notice under the header on every page, and the queue page opens no
+  stream and shows no "Live" indicator. Both follow from `PAUSED_SINCE` on the `web` container
+  (`infra/deploy/env-checklist.md` has the row: keep the date quoted).
 
 ### Resuming (not executed — written at the pause)
 
@@ -114,7 +116,10 @@ While paused:
    boot; the shipper resumes from its saved tail position and drains anything spooled.
 2. Worker: on the box, `cd /opt/sentinelbrief && docker compose up -d worker`.
 3. Nightly eval: `gh workflow enable nightly-eval.yml`.
-4. Re-run `infra/deploy/VERIFY.md` — at least `/healthz`, the signed POST from the honeypot host
+4. Dashboard notice: delete the `PAUSED_SINCE` line from the `web` service in
+   `infra/deploy/prod/docker-compose.yml`, here and on the box (delete it, do not blank it), then
+   on the box `docker compose up -d web`. No rebuild is needed.
+5. Re-run `infra/deploy/VERIFY.md` — at least `/healthz`, the signed POST from the honeypot host
    reaching `triaged`, and the honeypot hardening check — and delete this section's "paused"
    markers in the same sitting.
 
