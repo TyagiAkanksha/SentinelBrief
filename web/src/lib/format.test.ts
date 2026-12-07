@@ -5,6 +5,7 @@ import {
   formatAge,
   formatCount,
   formatDatetimeLocalUtc,
+  formatDay,
   formatLatency,
   formatPercent,
   formatTokens,
@@ -113,5 +114,13 @@ describe("formatDatetimeLocalUtc", () => {
     // Basic-format offset (no colon) — asserted last so a single run proves every case above
     // passes before this one fails (N2: the extended-format-only zone regex blanks the control).
     expect(formatDatetimeLocalUtc("2026-09-01T05:30:00+0530")).toBe("2026-09-01T00:00");
+  });
+});
+
+describe("formatDay", () => {
+  it("formats an ISO date as a day, abbreviated month and year", () => {
+    expect(formatDay("2026-12-05")).toBe("5 Dec 2026");
+    expect(formatDay("2026-09-01")).toBe("1 Sep 2026");
+    expect(formatDay("2026-01-31")).toBe("31 Jan 2026");
   });
 });

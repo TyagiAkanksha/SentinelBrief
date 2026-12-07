@@ -414,6 +414,9 @@ Terraform stack live; migration documented.
 
 ## 15. Changelog
 
+**v1.9 — 2026-12-06.** Owner decision (cost): production paused 2026-12-05; no change to the architecture.
+- §9 gains an optional paused notice: with the `web` container's `PAUSED_SINCE` (`YYYY-MM-DD`) set, every page shows the notice under the header and `/alerts` opens no SSE stream and shows no live indicator. Unset, §9 is unchanged.
+
 **v1.8 — 2026-11-28.** Owner decision: Claude is the default LLM provider; no behaviour change in production (already `LLM_PROVIDER=anthropic` since 2026-11-16).
 - §4 LLM row: `llm_provider` defaults to `anthropic`; `.env.example`, README and deploy docs carry the Claude tiers (`claude-haiku-5-5`, `claude-sonnet-5-5`) and prices. The OpenAI-compatible endpoint (OpenAI, NVIDIA NIM) stays fully working as an opt-in fallback (`LLM_PROVIDER=openai`), so rollback remains a config change. `LLM_BASE_URL` is read by the `openai` provider only.
 
